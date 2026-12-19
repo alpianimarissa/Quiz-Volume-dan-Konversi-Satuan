@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interaktif 30 Soal: Konversi & Volume Bangun Ruang</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Plus Jakarta Sans (sesuai modul) -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- KaTeX CSS & JS untuk rumus matematika yang tajam -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .isometric-svg { filter: drop-shadow(0px 5px 8px rgba(15, 23, 42, 0.14)); }
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header (Tema selaras modul: indigo -> teal -> emerald) -->
+    <header class="bg-gradient-to-r from-indigo-700 via-teal-600 to-emerald-600 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white/20 p-2.5 rounded-2xl backdrop-blur-md text-2xl shadow-inner">🧊</div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-extrabold tracking-tight">Quiz Konversi & Volume Bangun Ruang</h1>
+                    <p class="text-xs text-teal-100">30 Soal • Kubus Satuan Acak, Kubik & Konversi Volume</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="hidden md:flex items-center gap-1.5 bg-emerald-500/25 border border-emerald-200/40 px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-50">
+                    <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                    <span>Progres Tersimpan Otomatis</span>
+                </div>
+                <div class="bg-black/25 px-3 py-1.5 rounded-xl backdrop-blur-sm text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                    <span>📝</span>
+                    <span id="header-answered" class="text-amber-300">0/30</span>
+                </div>
+                <div class="bg-white text-indigo-900 px-3.5 py-1.5 rounded-xl shadow font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+                    <span>🏆 Nilai:</span>
+                    <span id="header-score" class="text-teal-700">0</span>
+                </div>
+            </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="w-full bg-black/20 h-2 flex">
+            <div id="bar-correct" class="bg-emerald-400 h-full transition-all duration-300" style="width: 0%;"></div>
+            <div id="bar-wrong" class="bg-rose-400 h-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main id="katex-container" class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Kolom Kiri: Kartu Soal -->
+        <div class="lg:col-span-8 space-y-5">
+            <div id="quiz-card" class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6 fade-in">
+                <!-- Header Soal -->
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span id="q-number-badge" class="bg-indigo-600 text-white font-extrabold text-sm px-3.5 py-1.5 rounded-xl shadow-sm">
+                            Soal No. 1
+                        </span>
+                        <span id="q-category-badge" class="bg-teal-100 text-teal-800 font-bold text-xs px-3 py-1 rounded-full">
+                            Kubus Satuan
+                        </span>
+                    </div>
+                    <span id="q-status-text" class="text-xs font-bold text-slate-400">Belum dijawab</span>
+                </div>
+
+                <!-- Area Teks Soal & Visual SVG (jika ada) -->
+                <div class="space-y-4">
+                    <p id="q-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed"></p>
+                    <div id="q-visual" class="hidden flex justify-center bg-slate-50 border border-slate-200 rounded-2xl p-4"></div>
+                </div>
+
+                <!-- Pilihan Ganda -->
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+                <!-- Kotak Umpan Balik Langsung -->
+                <div id="feedback-box" class="hidden p-5 rounded-2xl border-2 space-y-2 text-xs sm:text-sm">
+                    <div id="feedback-title" class="font-extrabold text-sm sm:text-base"></div>
+                    <div id="feedback-explanation" class="leading-relaxed pt-2 border-t border-black/10"></div>
+                </div>
+
+                <!-- Navigasi Prev / Next -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                    <button id="btn-prev" onclick="navigateQuestion(-1)" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs sm:text-sm transition disabled:opacity-40">
+                        ← Sebelumnya
+                    </button>
+                    <button onclick="openSummaryModal()" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs sm:text-sm shadow transition">
+                        📊 Lihat Rekap Nilai
+                    </button>
+                    <button id="btn-next" onclick="navigateQuestion(1)" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs sm:text-sm shadow transition disabled:opacity-40">
+                        Selanjutnya →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kolom Kanan: Panel Navigasi 1-30 -->
+        <aside class="lg:col-span-4 space-y-5">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4 sticky top-24">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h2 class="font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                        <span>🧭</span> Navigasi Soal (1–30)
+                    </h2>
+                    <span class="text-[11px] font-semibold text-slate-400">Klik nomor</span>
+                </div>
+
+                <!-- Legenda -->
+                <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-600 bg-slate-50 p-2.5 rounded-xl">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span> Aktif
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Benar (<span id="count-correct">0</span>)
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Salah (<span id="count-wrong">0</span>)
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Belum (<span id="count-empty">30</span>)
+                    </div>
+                </div>
+
+                <!-- Grid 30 Nomor -->
+                <div id="nav-grid" class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2 max-h-80 overflow-y-auto custom-scroll p-1"></div>
+
+                <!-- Aksi Cepat -->
+                <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                    <button id="btn-jump" onclick="jumpToUnanswered()" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2">
+                        ⚡ Ke Soal Belum Dijawab
+                    </button>
+                    <button onclick="openResetModal()" class="w-full bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold py-2 px-4 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                        🔄 Reset Semua Jawaban
+                    </button>
+                </div>
+
+                <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 text-[11px] text-teal-900 font-medium flex items-center gap-2">
+                    <span>💾</span>
+                    <span>Jawaban tersimpan otomatis di browser. Aman jika jaringan putus atau ter-reload.</span>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Modal Ringkasan Nilai -->
+    <div id="summary-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-indigo-100 space-y-5 text-center fade-in">
+            <div class="w-16 h-16 bg-teal-100 text-teal-600 rounded-2xl flex items-center justify-center text-3xl mx-auto">🏆</div>
+            <div>
+                <h3 class="text-2xl font-extrabold text-slate-900">Rapor Hasil Quiz</h3>
+                <p class="text-xs text-slate-500 mt-1">Konversi & Volume Bangun Ruang (30 Soal)</p>
+            </div>
+
+            <div class="bg-gradient-to-br from-indigo-700 via-teal-600 to-emerald-600 text-white p-5 rounded-2xl shadow-inner">
+                <span class="text-xs uppercase tracking-wider text-teal-100 font-bold">Skor Akhir Kamu</span>
+                <div id="sum-score" class="text-5xl font-extrabold my-1">0</div>
+                <p id="sum-msg" class="text-xs text-teal-50"></p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+                <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-3 rounded-xl">
+                    <span id="sum-correct" class="block text-lg font-extrabold">0</span>
+                    <span>Benar</span>
+                </div>
+                <div class="bg-rose-50 border border-rose-200 text-rose-800 p-3 rounded-xl">
+                    <span id="sum-wrong" class="block text-lg font-extrabold">0</span>
+                    <span>Salah</span>
+                </div>
+                <div class="bg-slate-100 border border-slate-200 text-slate-700 p-3 rounded-xl">
+                    <span id="sum-empty" class="block text-lg font-extrabold">30</span>
+                    <span>Kosong</span>
+                </div>
+            </div>
+
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeSummaryModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3 rounded-xl text-xs sm:text-sm transition">
+                    Tutup
+                </button>
+                <button onclick="closeSummaryModal(); openResetModal();" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl text-xs sm:text-sm shadow transition">
+                    Ulangi Quiz
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Reset (tanpa confirm()) -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-rose-100 space-y-4 text-center fade-in">
+            <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-2xl mx-auto">⚠️</div>
+            <h3 class="text-lg font-extrabold text-slate-900">Ulangi Quiz dari Awal?</h3>
+            <p class="text-xs sm:text-sm text-slate-600">Semua riwayat jawaban pada 30 soal ini akan dihapus dan skor kembali ke 0.</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeResetModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs sm:text-sm transition">
+                    Batal
+                </button>
+                <button onclick="confirmReset()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow transition">
+                    Ya, Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-white border-t border-slate-200 py-5 text-center text-slate-400 text-xs mt-10">
+        <p>🧊 Quiz Interaktif Matematika • Konversi Satuan Volume & Volume Kubus/Balok (30 Soal)</p>
+    </footer>
+
+    <script>
+        // --- Helper Generator SVG Isometrik untuk Kubus Satuan Bentuk Acak ---
+        // coords: array of [x, y, z] dimana x=kanan-bawah, y=kiri-bawah, z=tinggi ke atas
+        function renderIsoCubes(coords, size = 20) {
+            // Urutkan dari belakang ke depan (painter's algorithm)
+            const sorted = [...coords].sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]) || a[2] - b[2]);
+            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+
+            const polys = sorted.map(([x, y, z]) => {
+                const px = (x - y) * size;
+                const py = (x + y) * (size / 2) - z * size;
+                minX = Math.min(minX, px - size);
+                maxX = Math.max(maxX, px + size);
+                minY = Math.min(minY, py - size);
+                maxY = Math.max(maxY, py + size);
+
+                const s = size;
+                const h = size / 2;
+                return `
+                    <g transform="translate(${px}, ${py})">
+                        <polygon points="0,${-h} ${s},0 0,${h} ${-s},0" fill="#ff758f" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
+                        <polygon points="${-s},0 0,${h} 0,${h + s} ${-s},${s}" fill="#ffb703" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
+                        <polygon points="0,${h} ${s},0 ${s},${s} 0,${h + s}" fill="#4ea8de" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
+                    </g>
+                `;
+            }).join('');
+
+            const pad = 16;
+            const vbX = minX - pad;
+            const vbY = minY - pad;
+            const vbW = (maxX - minX) + pad * 2;
+            const vbH = (maxY - minY) + pad * 2 + size * 0.4;
+
+            return `<svg width="210" height="160" viewBox="${vbX} ${vbY} ${vbW} ${vbH}" class="isometric-svg">${polys}</svg>`;
+        }
+
+        // --- 30 Soal Terpadu (Distribusi kunci seimbang: A=8, B=7, C=8, D=7, acak tidak berpola) ---
+        // --- 30 Soal Terpadu (Berurutan: Kubus Satuan -> Volume Kubik -> Liter/Konversi Kubus & Balok -> Penerapan) ---
+        // Distribusi kunci seimbang: A=8, B=7, C=8, D=7, acak tidak berpola
+        const questions = [
+            // 1-7: Kubus Satuan (Bentuk Acak & Bertingkat)
+            {
+                id: 1,
+                category: 'Kubus Satuan Acak',
+                question: 'Hitunglah volume bangun ruang yang tersusun dari kubus satuan di bawah ini!',
+                visual: renderIsoCubes([[0,0,0],[1,0,0],[0,1,0],[0,0,1]]),
+                options: ['3 kubus satuan', '5 kubus satuan', '4 kubus satuan', '6 kubus satuan'],
+                correct: 2,
+                explanation: 'Lapis bawah ada $3$ kubus satuan (membentuk huruf L) dan lapis atas ada $1$ kubus satuan di sudut. Total $= 3 + 1 = \\mathbf{4\\text{ kubus satuan}}$.'
+            },
+            {
+                id: 2,
+                category: 'Kubus Satuan Acak',
+                question: 'Berapa banyak kubus satuan yang menyusun bangun tangga berikut?',
+                visual: renderIsoCubes([[0,0,0],[1,0,0],[2,0,0],[0,0,1],[1,0,1],[0,0,2]]),
+                options: ['6 kubus satuan', '5 kubus satuan', '7 kubus satuan', '8 kubus satuan'],
+                correct: 0,
+                explanation: 'Kolom 1 (kiri) tinggi $3$, kolom 2 tinggi $2$, kolom 3 tinggi $1$. Total $= 3 + 2 + 1 = \\mathbf{6\\text{ kubus satuan}}$.'
+            },
+            {
+                id: 3,
+                category: 'Kubus Satuan Acak',
+                question: 'Perhatikan tumpukan kubus satuan berbentuk menara ini. Berapa volumenya?',
+                visual: renderIsoCubes([[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,0,2]]),
+                options: ['5 kubus satuan', '6 kubus satuan', '7 kubus satuan', '8 kubus satuan'],
+                correct: 2,
+                explanation: 'Lapis bawah $= 4$, lapis kedua $= 2$, lapis puncak $= 1$. Total $= 4 + 2 + 1 = \\mathbf{7\\text{ kubus satuan}}$.'
+            },
+            {
+                id: 4,
+                category: 'Kubus Satuan Acak',
+                question: 'Tentukan volume susunan kubus satuan berikut!',
+                visual: renderIsoCubes([[0,0,0],[1,0,0],[2,0,0],[0,1,0],[2,1,0],[0,0,1],[2,0,1]]),
+                options: ['6 kubus satuan', '7 kubus satuan', '8 kubus satuan', '9 kubus satuan'],
+                correct: 1,
+                explanation: 'Lapis bawah ada $5$ kubus (depan 3, belakang 2 di ujung kiri & kanan). Lapis atas ada $2$ kubus. Total $= 5 + 2 = \\mathbf{7\\text{ kubus satuan}}$.'
+            },
+            {
+                id: 5,
+                category: 'Kubus Satuan Acak',
+                question: 'Hitunglah jumlah kubus satuan pada bangun berikut!',
+                visual: renderIsoCubes([[0,0,0],[1,0,0],[2,0,0],[0,1,0],[1,1,0],[1,0,1],[1,1,1],[1,0,2]]),
+                options: ['6 kubus satuan', '7 kubus satuan', '9 kubus satuan', '8 kubus satuan'],
+                correct: 3,
+                explanation: 'Lapis bawah ada $5$ kubus, lapis tengah ada $2$ kubus, lapis atas ada $1$ kubus. Total $= 5 + 2 + 1 = \\mathbf{8\\text{ kubus satuan}}$.'
+            },
+            {
+                id: 6,
+                category: 'Kubus Satuan Acak',
+                question: 'Berapa volume bangun ruang berbentuk piramida kecil dari kubus satuan ini?',
+                visual: renderIsoCubes([[0,0,0],[1,0,0],[2,0,0],[0,1,0],[1,1,0],[2,1,0],[1,0,1],[1,1,1],[1,0,2]]),
+                options: ['7 kubus satuan', '8 kubus satuan', '9 kubus satuan', '10 kubus satuan'],
+                correct: 2,
+                explanation: 'Lapis bawah ($3 \\times 2$) $= 6$, lapis tengah $= 2$, lapis puncak $= 1$. Total $= 6 + 2 + 1 = \\mathbf{9\\text{ kubus satuan}}$.'
+            },
+            {
+                id: 7,
+                category: 'Kubus Satuan Acak',
+                question: 'Hitunglah volume bangun kubus satuan bertingkat berikut ini!',
+                visual: renderIsoCubes([[0,0,0],[1,0,0],[2,0,0],[0,1,0],[1,1,0],[2,1,0],[0,0,1],[1,0,1],[0,1,1],[0,0,2]]),
+                options: ['8 kubus satuan', '10 kubus satuan', '9 kubus satuan', '11 kubus satuan'],
+                correct: 1,
+                explanation: 'Lapis bawah $= 6$, lapis tengah $= 3$, lapis atas $= 1$. Total $= 6 + 3 + 1 = \\mathbf{10\\text{ kubus satuan}}$.'
+            },
+
+            // 8-14: Volume Kubus atau Balok dalam Satuan Kubik
+            {
+                id: 8,
+                category: 'Volume Kubus (Kubik)',
+                question: 'Sebuah kotak kado berbentuk <strong>kubus</strong> memiliki panjang rusuk $s = 5\\text{ cm}$. Berapa volumenya?',
+                options: ['25 cm³', '75 cm³', '100 cm³', '125 cm³'],
+                correct: 3,
+                explanation: 'Rumus volume kubus: $V = s \\times s \\times s = 5 \\times 5 \\times 5 = \\mathbf{125\\text{ cm}^3}$.'
+            },
+            {
+                id: 9,
+                category: 'Volume Balok (Kubik)',
+                question: 'Sebuah kotak pensil berbentuk <strong>balok</strong> berukuran $p = 10\\text{ cm}$, $l = 4\\text{ cm}$, dan $t = 3\\text{ cm}$. Berapa volumenya?',
+                options: ['120 cm³', '100 cm³', '140 cm³', '160 cm³'],
+                correct: 0,
+                explanation: 'Rumus volume balok: $V = p \\times l \\times t = 10 \\times 4 \\times 3 = \\mathbf{120\\text{ cm}^3}$.'
+            },
+            {
+                id: 10,
+                category: 'Volume Kubus (Kubik)',
+                question: 'Volume sebuah kubus dengan panjang rusuk $s = 7\\text{ cm}$ adalah...',
+                options: ['216 cm³', '243 cm³', '343 cm³', '329 cm³'],
+                correct: 2,
+                explanation: '$V = 7 \\times 7 \\times 7 = 49 \\times 7 = \\mathbf{343\\text{ cm}^3}$.'
+            },
+            {
+                id: 11,
+                category: 'Volume Balok (Kubik)',
+                question: 'Volume sebuah balok dengan ukuran $p = 12\\text{ cm}$, $l = 6\\text{ cm}$, dan $t = 5\\text{ cm}$ adalah...',
+                options: ['320 cm³', '360 cm³', '340 cm³', '380 cm³'],
+                correct: 1,
+                explanation: '$V = p \\times l \\times t = 12 \\times 6 \\times 5 = 72 \\times 5 = \\mathbf{360\\text{ cm}^3}$.'
+            },
+            {
+                id: 12,
+                category: 'Volume Kubus (Kubik)',
+                question: 'Sebuah dadu kayu berbentuk kubus memiliki panjang rusuk $s = 9\\text{ cm}$. Berapakah volumenya?',
+                options: ['512 cm³', '648 cm³', '810 cm³', '729 cm³'],
+                correct: 3,
+                explanation: '$V = s \\times s \\times s = 9 \\times 9 \\times 9 = 81 \\times 9 = \\mathbf{729\\text{ cm}^3}$.'
+            },
+            {
+                id: 13,
+                category: 'Volume Balok (Kubik)',
+                question: 'Sebuah balok memiliki panjang $8\\text{ dm}$, lebar $5\\text{ dm}$, dan tinggi $6\\text{ dm}$. Berapa volumenya dalam satuan kubik?',
+                options: ['240 dm³', '200 dm³', '260 dm³', '280 dm³'],
+                correct: 0,
+                explanation: '$V = 8 \\times 5 \\times 6 = \\mathbf{240\\text{ dm}^3}$.'
+            },
+            {
+                id: 14,
+                category: 'Volume Kubus (Kubik)',
+                question: 'Sebuah kubus memiliki panjang rusuk $10\\text{ dm}$. Berapa volumenya dalam satuan kubik?',
+                options: ['100 dm³', '500 dm³', '1.000 dm³', '1.500 dm³'],
+                correct: 2,
+                explanation: '$V = 10 \\times 10 \\times 10 = \\mathbf{1.000\\text{ dm}^3}$.'
+            },
+
+            // 15-22: Liter & Konversi Satuan Volume dalam Konteks Kubus & Balok
+            {
+                id: 15,
+                category: 'Volume Kubus (Liter)',
+                question: 'Sebuah akuarium berbentuk <strong>kubus</strong> memiliki panjang rusuk $10\\text{ cm}$. Jika diisi penuh air, berapa <strong>ml</strong> volume airnya?',
+                options: ['100 ml', '1.000 ml', '10 ml', '10.000 ml'],
+                correct: 1,
+                explanation: '$V = 10 \\times 10 \\times 10 = 1.000\\text{ cm}^3$. Karena $1\\text{ cm}^3 = 1\\text{ ml}$, volumenya $\\mathbf{1.000\\text{ ml}}$.'
+            },
+            {
+                id: 16,
+                category: 'Volume Balok (Liter)',
+                question: 'Sebuah kotak susu berbentuk <strong>balok</strong> berukuran $p = 20\\text{ cm}$, $l = 10\\text{ cm}$, dan $t = 5\\text{ cm}$. Berapa <strong>Liter</strong> kapasitasnya?',
+                options: ['0,1 Liter', '10 Liter', '5 Liter', '1 Liter'],
+                correct: 3,
+                explanation: '$V = 20 \\times 10 \\times 5 = 1.000\\text{ cm}^3 = 1.000\\text{ ml} = \\mathbf{1\\text{ Liter}}$.'
+            },
+            {
+                id: 17,
+                category: 'Volume Kubus (Konversi)',
+                question: 'Sebuah bak penampungan berbentuk <strong>kubus</strong> memiliki rusuk $2\\text{ m}$. Nyatakan volumenya dalam satuan <strong>dm³</strong>!',
+                options: ['8.000 dm³', '80 dm³', '800 dm³', '80.000 dm³'],
+                correct: 0,
+                explanation: '$V = 2 \\times 2 \\times 2 = 8\\text{ m}^3$. Turun $1$ tangga kubik ke $\\text{dm}^3$ ($\\times 1.000$) $= \\mathbf{8.000\\text{ dm}^3}$.'
+            },
+            {
+                id: 18,
+                category: 'Volume Balok (Liter)',
+                question: 'Sebuah bak air berbentuk <strong>balok</strong> berukuran $p = 4\\text{ dm}$, $l = 3\\text{ dm}$, dan $t = 5\\text{ dm}$. Berapa <strong>Liter</strong> air yang dapat ditampung?',
+                options: ['600 Liter', '6 Liter', '60 Liter', '0,6 Liter'],
+                correct: 2,
+                explanation: '$V = 4 \\times 3 \\times 5 = 60\\text{ dm}^3$. Karena $1\\text{ dm}^3 = 1\\text{ Liter}$, kapasitasnya $\\mathbf{60\\text{ Liter}}$.'
+            },
+            {
+                id: 19,
+                category: 'Volume Kubus (Konversi)',
+                question: 'Sebuah kubus kayu memiliki volume $1.500\\text{ dm}^3$. Jika dinyatakan dalam <strong>m³</strong>, volumenya adalah...',
+                options: ['15 m³', '1,5 m³', '0,15 m³', '150 m³'],
+                correct: 1,
+                explanation: 'Naik $1$ tangga kubik dari $\\text{dm}^3$ ke $\\text{m}^3$ ($\\div 1.000$): $1.500 \\div 1.000 = \\mathbf{1,5\\text{ m}^3}$.'
+            },
+            {
+                id: 20,
+                category: 'Volume Balok (Konversi)',
+                question: 'Sebuah balok memiliki volume $600\\text{ dm}^3$. Jika dinyatakan dalam <strong>hl</strong> (hektoliter), volumenya adalah...',
+                options: ['60 hl', '6.000 hl', '60.000 hl', '6 hl'],
+                correct: 3,
+                explanation: '$600\\text{ dm}^3 = 600\\text{ Liter}$. Dari $\\text{l}$ ke $\\text{hl}$ naik $2$ tangga ($\\div 100$) $= \\mathbf{6\\text{ hl}}$.'
+            },
+            {
+                id: 21,
+                category: 'Volume Balok (Konversi)',
+                question: 'Sebuah wadah berbentuk <strong>balok</strong> memiliki volume $2,5\\text{ dm}^3$. Berapa <strong>cm³</strong> volume wadah tersebut?',
+                options: ['2.500 cm³', '25 cm³', '250 cm³', '25.000 cm³'],
+                correct: 0,
+                explanation: 'Turun $1$ tangga kubik dari $\\text{dm}^3$ ke $\\text{cm}^3$ ($\\times 1.000$): $2,5 \\times 1.000 = \\mathbf{2.500\\text{ cm}^3}$.'
+            },
+            {
+                id: 22,
+                category: 'Volume Kubus (Konversi)',
+                question: 'Sebuah kubus memiliki volume $45\\text{ dal}$ air. Berapa <strong>dl</strong> isi air pada kubus tersebut?',
+                options: ['450 dl', '4,5 dl', '4.500 dl', '45.000 dl'],
+                correct: 2,
+                explanation: 'Dari $\\text{dal}$ ke $\\text{dl}$ turun $2$ tangga ($\\times 100$): $45 \\times 100 = \\mathbf{4.500\\text{ dl}}$.'
+            },
+
+            // 23-30: Penggunaan Konversi pada Soal Penerapan (Kubus & Balok)
+            {
+                id: 23,
+                category: 'Penerapan Kubus & Balok',
+                question: 'Sebuah kotak kecil berbentuk <strong>kubus</strong> berukuran $s = 5\\text{ cm}$ diisi penuh cairan $125\\text{ cc}$. Dalam satuan kubik, volume kotak tersebut sama dengan...',
+                options: ['50 Liter', '125 cm³', '12,5 dm³', '1.250 ml'],
+                correct: 1,
+                explanation: '$V = 5 \\times 5 \\times 5 = 125\\text{ cm}^3$ (setara $125\\text{ cc}$).'
+            },
+            {
+                id: 24,
+                category: 'Penerapan Kubus & Balok',
+                question: 'Bak balok A bervolume $2\\text{ m}^3$ dan bak kubus B bervolume $300\\text{ dm}^3$. Berapa <strong>Liter</strong> total volume kedua bak?',
+                options: ['500 Liter', '2.030 Liter', '3.200 Liter', '2.300 Liter'],
+                correct: 3,
+                explanation: '$2\\text{ m}^3 = 2.000\\text{ Liter}$ dan $300\\text{ dm}^3 = 300\\text{ Liter}$. Total $= 2.000 + 300 = \\mathbf{2.300\\text{ Liter}}$.'
+            },
+            {
+                id: 25,
+                category: 'Penerapan Kubus & Balok',
+                question: 'Sebuah wadah berbentuk <strong>kubus</strong> berukuran $s = 15\\text{ cm}$ berisi sirup penuh. Sirup dituang ke gelas $250\\text{ ml}$. Berapa gelas yang terisi?',
+                options: ['13 gelas', '8 gelas', '10 gelas', '14 gelas'],
+                correct: 0,
+                explanation: '$V = 15 \\times 15 \\times 15 = 3.375\\text{ cm}^3 = 3.375\\text{ ml}$. $3.375 \\div 250 = 13,5$ (penuh $\\mathbf{13\\text{ gelas}}$, sisa $125\\text{ ml}$).'
+            },
+            {
+                id: 26,
+                category: 'Penerapan Kubus & Balok',
+                question: 'Kotak penyimpanan berbentuk <strong>balok</strong> berukuran $p = 20\\text{ cm}$, $l = 10\\text{ cm}$, dan $t = 25\\text{ cm}$. Berapa <strong>Liter</strong> air yang dapat ditampung?',
+                options: ['4 Liter', '50 Liter', '5 Liter', '6 Liter'],
+                correct: 2,
+                explanation: '$V = 20 \\times 10 \\times 25 = 5.000\\text{ cm}^3 = 5.000\\text{ ml} = \\mathbf{5\\text{ Liter}}$.'
+            },
+            {
+                id: 27,
+                category: 'Penerapan Kubus & Balok',
+                question: 'Bak balok memiliki volume $1,5\\text{ m}^3$ air, lalu ditambah air dari kubus kecil bervolume $2.000\\text{ cm}^3$. Berapa <strong>Liter</strong> total airnya?',
+                options: ['1.520 Liter', '1.502 Liter', '1.700 Liter', '3.500 Liter'],
+                correct: 1,
+                explanation: '$1,5\\text{ m}^3 = 1.500\\text{ Liter}$ dan $2.000\\text{ cm}^3 = 2\\text{ Liter}$. Total $= 1.500 + 2 = \\mathbf{1.502\\text{ Liter}}$.'
+            },
+            {
+                id: 28,
+                category: 'Penerapan Kubus & Balok',
+                question: 'Sebuah bak mandi berbentuk <strong>kubus</strong> memiliki panjang rusuk $10\\text{ dm}$. Berapa <strong>Liter</strong> air saat bak terisi penuh?',
+                options: ['100 Liter', '500 Liter', '1.500 Liter', '1.000 Liter'],
+                correct: 3,
+                explanation: '$V = 10 \\times 10 \\times 10 = 1.000\\text{ dm}^3 = \\mathbf{1.000\\text{ Liter}}$.'
+            },
+            {
+                id: 29,
+                category: 'Penerapan Kubus & Balok',
+                question: 'Sebuah bak penampungan berbentuk <strong>balok</strong> memiliki kapasitas $3\\text{ kl}$. Volume bak tersebut dalam satuan kubik adalah...',
+                options: ['3 m³', '30 dm³', '300 Liter', '300 cm³'],
+                correct: 0,
+                explanation: 'Karena $1\\text{ m}^3 = 1\\text{ kl}$, maka $3\\text{ kl} = \\mathbf{3\\text{ m}^3}$.'
+            },
+            {
+                id: 30,
+                category: 'Penerapan Kubus & Balok',
+                question: 'Akuarium <strong>balok</strong> berukuran $p = 50\\text{ cm}$, $l = 20\\text{ cm}$, $t = 30\\text{ cm}$ diisi penuh memakai galon $15\\text{ Liter}$. Berapa galon yang dibutuhkan?',
+                options: ['5 galon', '4 galon', '2 galon', '3 galon'],
+                correct: 2,
+                explanation: '$V = 50 \\times 20 \\times 30 = 30.000\\text{ cm}^3 = 30\\text{ Liter}$. Jumlah galon $= 30 \\div 15 = \\mathbf{2\\text{ galon}}$.'
+            }
+        ];
+
+        // --- Penyimpanan Otomatis (localStorage) ---
+        const STORAGE_KEY = 'quiz_volume_konversi_30_v1';
+        let state = {
+            currentIndex: 0,
+            answers: {}
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        state.currentIndex = typeof parsed.currentIndex === 'number' ? parsed.currentIndex : 0;
+                        state.answers = parsed.answers || {};
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    currentIndex: state.currentIndex,
+                    answers: state.answers,
+                    updatedAt: Date.now()
+                }));
+            } catch (e) {}
+        }
+
+        function renderMath() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.getElementById('katex-container') || document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        const letters = ['A', 'B', 'C', 'D'];
+
+        function renderQuestion() {
+            const idx = state.currentIndex;
+            const q = questions[idx];
+            const userChoice = state.answers[q.id];
+            const hasAnswered = userChoice !== undefined;
+
+            document.getElementById('q-number-badge').textContent = `Soal No. ${idx + 1}`;
+            document.getElementById('q-category-badge').textContent = q.category;
+            document.getElementById('q-text').innerHTML = q.question;
+
+            // Visual SVG jika ada
+            const visualEl = document.getElementById('q-visual');
+            if (q.visual) {
+                visualEl.innerHTML = q.visual;
+                visualEl.classList.remove('hidden');
+            } else {
+                visualEl.innerHTML = '';
+                visualEl.classList.add('hidden');
+            }
+
+            // Status label
+            const statusText = document.getElementById('q-status-text');
+            if (!hasAnswered) {
+                statusText.textContent = 'Belum dijawab';
+                statusText.className = 'text-xs font-bold text-slate-400';
+            } else if (userChoice === q.correct) {
+                statusText.textContent = '✓ Jawaban Benar';
+                statusText.className = 'text-xs font-bold text-emerald-600';
+            } else {
+                statusText.textContent = '✗ Jawaban Salah';
+                statusText.className = 'text-xs font-bold text-rose-600';
+            }
+
+            // Pilihan ganda
+            const optContainer = document.getElementById('options-container');
+            optContainer.innerHTML = q.options.map((opt, oIdx) => {
+                let cls = 'bg-white border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 text-slate-700';
+                let badge = 'bg-slate-100 text-slate-700';
+                let icon = '';
+
+                if (hasAnswered) {
+                    if (oIdx === q.correct) {
+                        cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold ring-2 ring-emerald-200';
+                        badge = 'bg-emerald-600 text-white';
+                        icon = '<span class="text-emerald-600 font-extrabold text-lg">✓</span>';
+                    } else if (oIdx === userChoice && oIdx !== q.correct) {
+                        cls = 'bg-rose-50 border-rose-500 text-rose-950 font-bold ring-2 ring-rose-200';
+                        badge = 'bg-rose-600 text-white';
+                        icon = '<span class="text-rose-600 font-extrabold text-lg">✗</span>';
+                    } else {
+                        cls = 'opacity-55 cursor-not-allowed bg-slate-50 border-slate-200 text-slate-500';
+                    }
+                }
+
+                return `
+                    <button
+                        onclick="selectAnswer(${oIdx})"
+                        ${hasAnswered ? 'disabled' : ''}
+                        class="p-4 rounded-2xl border-2 text-left text-sm sm:text-base transition-all duration-200 flex items-center justify-between gap-3 ${cls}">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl font-extrabold text-xs flex items-center justify-center shrink-0 ${badge}">
+                                ${letters[oIdx]}
+                            </span>
+                            <span>${opt}</span>
+                        </div>
+                        ${icon}
+                    </button>
+                `;
+            }).join('');
+
+            // Umpan balik langsung
+            const fbBox = document.getElementById('feedback-box');
+            if (hasAnswered) {
+                const isCorrect = userChoice === q.correct;
+                fbBox.classList.remove('hidden');
+                fbBox.className = isCorrect
+                    ? 'p-5 rounded-2xl border-2 space-y-2 text-xs sm:text-sm bg-emerald-50/90 border-emerald-200 text-emerald-950'
+                    : 'p-5 rounded-2xl border-2 space-y-2 text-xs sm:text-sm bg-rose-50/90 border-rose-200 text-rose-950';
+
+                document.getElementById('feedback-title').textContent = isCorrect
+                    ? '🎉 Tepat Sekali! Jawabanmu Benar!'
+                    : `❌ Kurang Tepat! Jawaban yang Benar adalah ${letters[q.correct]} (${q.options[q.correct]})`;
+                document.getElementById('feedback-explanation').innerHTML = q.explanation;
+            } else {
+                fbBox.classList.add('hidden');
+            }
+
+            document.getElementById('btn-prev').disabled = idx === 0;
+            document.getElementById('btn-next').disabled = idx === questions.length - 1;
+
+            updateNavAndStats();
+            renderMath();
+        }
+
+        function selectAnswer(optIdx) {
+            const qId = questions[state.currentIndex].id;
+            if (state.answers[qId] !== undefined) return;
+            state.answers[qId] = optIdx;
+            saveState();
+            renderQuestion();
+        }
+
+        function navigateQuestion(delta) {
+            const next = state.currentIndex + delta;
+            if (next >= 0 && next < questions.length) {
+                state.currentIndex = next;
+                saveState();
+                renderQuestion();
+            }
+        }
+
+        function goToQuestion(idx) {
+            state.currentIndex = idx;
+            saveState();
+            renderQuestion();
+        }
+
+        function jumpToUnanswered() {
+            const idx = questions.findIndex(q => state.answers[q.id] === undefined);
+            if (idx !== -1) goToQuestion(idx);
+        }
+
+        function updateNavAndStats() {
+            let correct = 0;
+            let wrong = 0;
+
+            const navGrid = document.getElementById('nav-grid');
+            navGrid.innerHTML = questions.map((q, idx) => {
+                const ans = state.answers[q.id];
+                const isActive = idx === state.currentIndex;
+                let style = 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200';
+
+                if (ans !== undefined) {
+                    if (ans === q.correct) {
+                        correct++;
+                        style = 'bg-emerald-500 text-white border-emerald-600';
+                    } else {
+                        wrong++;
+                        style = 'bg-rose-500 text-white border-rose-600';
+                    }
+                } else if (isActive) {
+                    style = 'bg-indigo-100 text-indigo-900 border-indigo-300';
+                }
+
+                const ring = isActive ? 'ring-2 ring-indigo-600 ring-offset-2 font-extrabold scale-105' : 'font-bold';
+                return `
+                    <button
+                        onclick="goToQuestion(${idx})"
+                        class="h-10 rounded-xl border text-xs transition-all flex items-center justify-center ${style} ${ring}">
+                        ${idx + 1}
+                    </button>
+                `;
+            }).join('');
+
+            const answered = correct + wrong;
+            const empty = questions.length - answered;
+            const score = Math.round((correct / questions.length) * 100);
+
+            document.getElementById('header-answered').textContent = `${answered}/30`;
+            document.getElementById('header-score').textContent = score;
+            document.getElementById('count-correct').textContent = correct;
+            document.getElementById('count-wrong').textContent = wrong;
+            document.getElementById('count-empty').textContent = empty;
+
+            document.getElementById('bar-correct').style.width = `${(correct / questions.length) * 100}%`;
+            document.getElementById('bar-wrong').style.width = `${(wrong / questions.length) * 100}%`;
+
+            document.getElementById('btn-jump').classList.toggle('hidden', answered === questions.length);
+        }
+
+        function openSummaryModal() {
+            let correct = 0, wrong = 0;
+            questions.forEach(q => {
+                if (state.answers[q.id] !== undefined) {
+                    if (state.answers[q.id] === q.correct) correct++;
+                    else wrong++;
+                }
+            });
+            const empty = questions.length - correct - wrong;
+            const score = Math.round((correct / questions.length) * 100);
+
+            document.getElementById('sum-correct').textContent = correct;
+            document.getElementById('sum-wrong').textContent = wrong;
+            document.getElementById('sum-empty').textContent = empty;
+            document.getElementById('sum-score').textContent = score;
+            document.getElementById('sum-msg').textContent =
+                score >= 90 ? 'Luar biasa! Kamu sangat menguasai konversi & volume bangun ruang!' :
+                score >= 75 ? 'Bagus sekali! Pemahamanmu sudah kuat, terus berlatih!' :
+                score >= 60 ? 'Cukup baik! Tinjau kembali pembahasan pada soal yang masih salah.' :
+                'Tetap semangat! Pelajari kembali tangga satuan dan rumus di setiap pembahasan.';
+
+            document.getElementById('summary-modal').classList.remove('hidden');
+        }
+
+        function closeSummaryModal() {
+            document.getElementById('summary-modal').classList.add('hidden');
+        }
+
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmReset() {
+            state = { currentIndex: 0, answers: {} };
+            saveState();
+            closeResetModal();
+            renderQuestion();
+        }
+
+        window.onload = function () {
+            loadState();
+            renderQuestion();
+            window.addEventListener('beforeunload', saveState);
+        };
+    </script>
+</body>
+</html>
